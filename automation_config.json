@@ -1,0 +1,23 @@
+{
+  "manifest": "dataset_maps/manifest.json",
+  "dataset_root": "dataset_maps",
+  "split": "train",
+  "seed": 2026,
+  "max_worlds": 2,
+  "episodes_per_world": 20,
+  "world_launch_command": "",
+  "robot_entity_name": "",
+  "gazebo_world_name": "default",
+  "robot_spawn_z": 0.1,
+  "startup_seconds": 12,
+  "settle_seconds": 3,
+  "nav2_action": "/navigate_to_pose",
+  "goal_frame": "map",
+  "nav2_wait_seconds": 90,
+  "episode_timeout_seconds": 120,
+  "bag_startup_seconds": 2,
+  "bags_dir": "episode_bags",
+  "results_csv": "results/episodes.csv",
+  "keep_failed_bags": false,
+  "topics": ["/scan", "/odom", "/cmd_vel", "/tf", "/tf_static", "/clock"]
+}
