@@ -159,13 +159,18 @@ def _cyl(r):
     return f"<cylinder><radius>{r:.3f}</radius><length>{OBST_H}</length></cylinder>"
 
 
-GZ_PLUGINS = """
+GZ_PLUGINS =  """
+    <physics name="default_physics" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
     <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
       <render_engine>ogre2</render_engine>
-    </plugin>"""
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>"""
 
 CLASSIC_PLUGINS = """
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
@@ -188,8 +193,9 @@ def write_world(path, obstacles, sim):
         else:
             parts.append(_model(f"obs_{k:02d}", o["x"], o["y"], o["yaw"], _box(o["sx"], o["sy"]), oc))
     plugins = GZ_PLUGINS if sim == "gz" else CLASSIC_PLUGINS
+    sdf_ver = "1.6" if sim == "classic" else "1.8"
     sdf = f"""<?xml version="1.0"?>
-<sdf version="1.6">
+<sdf version="{sdf_ver}">
   <world name="default">{plugins}
     <light name="sun" type="directional">
       <pose>0 0 10 0 0 0</pose>
