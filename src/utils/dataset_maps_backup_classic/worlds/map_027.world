@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="default">
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros><namespace>/gazebo</namespace></ros>
+      <update_rate>10.0</update_rate>
+    </plugin>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="v"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_0">
+      <static>true</static>
+      <pose>0.000 4.900 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>10.000 0.200 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>10.000 0.200 0.5</size></box></geometry>
+          <material><ambient>0.35 0.35 0.4 1</ambient><diffuse>0.35 0.35 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_1">
+      <static>true</static>
+      <pose>0.000 -4.900 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>10.000 0.200 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>10.000 0.200 0.5</size></box></geometry>
+          <material><ambient>0.35 0.35 0.4 1</ambient><diffuse>0.35 0.35 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_2">
+      <static>true</static>
+      <pose>4.900 0.000 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.200 10.000 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.200 10.000 0.5</size></box></geometry>
+          <material><ambient>0.35 0.35 0.4 1</ambient><diffuse>0.35 0.35 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_3">
+      <static>true</static>
+      <pose>-4.900 0.000 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.200 10.000 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.200 10.000 0.5</size></box></geometry>
+          <material><ambient>0.35 0.35 0.4 1</ambient><diffuse>0.35 0.35 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_00">
+      <static>true</static>
+      <pose>0.266 -2.391 0.250 0 0 2.1609</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.711 0.889 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.711 0.889 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_01">
+      <static>true</static>
+      <pose>3.407 -1.568 0.250 0 0 1.8672</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.982 0.908 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.982 0.908 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_02">
+      <static>true</static>
+      <pose>-2.913 0.669 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.218</radius><length>0.5</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.218</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_03">
+      <static>true</static>
+      <pose>1.316 1.599 0.250 0 0 1.5357</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.755 0.649 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.755 0.649 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_04">
+      <static>true</static>
+      <pose>3.190 1.496 0.250 0 0 0.9497</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.479 0.967 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.479 0.967 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_05">
+      <static>true</static>
+      <pose>-3.571 -2.572 0.250 0 0 1.0598</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.481 0.674 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.481 0.674 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_06">
+      <static>true</static>
+      <pose>-0.399 2.462 0.250 0 0 1.0261</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.808 0.474 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.808 0.474 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_07">
+      <static>true</static>
+      <pose>-1.187 0.271 0.250 0 0 0.0000</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.207</radius><length>0.5</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.207</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_08">
+      <static>true</static>
+      <pose>-2.597 2.033 0.250 0 0 2.6441</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.716 0.633 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.716 0.633 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_09">
+      <static>true</static>
+      <pose>1.048 3.601 0.250 0 0 1.8144</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.597 0.757 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.597 0.757 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="obs_10">
+      <static>true</static>
+      <pose>-1.715 -3.392 0.250 0 0 1.4880</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.309 0.427 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.309 0.427 0.5</size></box></geometry>
+          <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
