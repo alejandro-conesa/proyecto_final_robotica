@@ -1,7 +1,6 @@
 from ri.red.red_neuronal import NeuralNetwork
 from ri.utils.data_prep import RIDataset, RIDataModule
 import torch
-import numpy
 import lightning as L
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint, ModelSummary
 from lightning_fabric import seed_everything

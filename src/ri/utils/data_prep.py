@@ -23,7 +23,6 @@ class RIDataset(torch.utils.data.Dataset):
         pass
         
 
-
 class RIDataModule(L.LightningDataModule):
     def __init__(self, dataset, batch_size):
         super().__init__()
