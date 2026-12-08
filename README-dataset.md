@@ -136,9 +136,3 @@ Verificado ejecutándolo con la imagen `robotica_inteligente_grado`:
 7. **Tiempo simulado**: las esperas y `episode_timeout_seconds` cuentan tiempo
    simulado. En un PC sin GPU la simulación puede ir a ~0,1× tiempo real; así el
    resultado no depende de la máquina. `episode_wall_timeout_seconds` es el tope real.
-
-## Problemas conocidos
-
-- Si Gazebo no arranca, mirad `runs/.../logs/<mapa>_launch.log`.
-- Sin pantalla (por ejemplo, por SSH) la GUI de Gazebo se cae y con ella la simulación.
-  Se puede usar una pantalla virtual: `Xvfb :99 &` y `export DISPLAY=:99`.
