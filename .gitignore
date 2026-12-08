@@ -11,3 +11,8 @@ wheels/
 .DS_Store
 dataset_maps
 dataset_maps.zip
+runs/
+CLAUDE.md
+Dockerfile
+commands.txt
+crear_contenedor_windows.ps1
