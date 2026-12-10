@@ -85,3 +85,24 @@ Escribe en `resources/`:
 - `tabla_test.tex` y `tabla_validacion.tex`: necesitan `\usepackage{booktabs}`.
 
 Las referencias "copiar la velocidad actual" y "predecir 0" se calculan sobre `data/test.npz`.
+
+## 6. Modelos definitivos (se suben a git)
+
+`weights/` (ignorado) guarda el checkpoint completo de cada entrenamiento. Los modelos que
+se citan en la memoria se copian a `modelos/` sin el estado del optimizador (2,8 MB en vez
+de 8,5 MB) y esos sí se suben:
+
+```bash
+uv run python -m ri.red.exportar_modelo base sin_vel
+```
+
+Para usarlos (por ejemplo, en el nodo de ROS):
+
+```python
+from ri.red.train import RILightningModule
+modelo = RILightningModule.load_from_checkpoint("modelos/base.ckpt", map_location="cpu").eval()
+v_max, w_max = modelo.hparams.stats["v_max"], modelo.hparams.stats["w_max"]
+```
+
+Para seguir entrenando un modelo usad el `.ckpt` de `weights/`, no el de `modelos/`.
+Exportad solo los modelos definitivos: git guarda para siempre cada versión de un binario.

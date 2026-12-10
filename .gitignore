@@ -18,5 +18,8 @@ commands.txt
 crear_contenedor_windows.ps1
 # Dataset procesado y resultados del entrenamiento
 data/
+# Checkpoints completos de cada entrenamiento (no se suben)
 weights/
+# Los modelos definitivos, sin optimizador, van en modelos/ y SÍ se suben
+!modelos/
 logs/
