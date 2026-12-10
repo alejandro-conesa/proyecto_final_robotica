@@ -16,3 +16,7 @@ CLAUDE.md
 Dockerfile
 commands.txt
 crear_contenedor_windows.ps1
+# Dataset procesado y resultados del entrenamiento
+data/
+weights/
+logs/

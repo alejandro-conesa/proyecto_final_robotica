@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering
+\caption{Mejor época de cada modelo según la pérdida de validación (son los pesos que se guardan).}
+\label{tab:validacion}
+\begin{tabular}{lrrrrrr}
+\toprule
+Modelo & Mejor época & Épocas & MSE train & MSE val & MAE $v$ (m/s) & MAE $\omega$ (rad/s) \\
+\midrule
+Con velocidad (base) & 10 & 19 & 0.00142 & 0.00180 & 0.0038 & 0.0163 \\
+Sin velocidad (sin\_vel) & 10 & 19 & 0.00282 & 0.01200 & 0.0136 & 0.0347 \\
+\bottomrule
+\end{tabular}
+\end{table}

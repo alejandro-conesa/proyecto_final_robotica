@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Error en el conjunto de test. MSE sobre las velocidades normalizadas a $[-1, 1]$; MAE en unidades reales. Las referencias no usan red.}
+\label{tab:test}
+\begin{tabular}{lrrr}
+\toprule
+Modelo & MSE & MAE $v$ (m/s) & MAE $\omega$ (rad/s) \\
+\midrule
+Con velocidad (base) & 0.00151 & 0.0047 & 0.0152 \\
+Sin velocidad (sin\_vel) & 0.01329 & 0.0159 & 0.0350 \\
+\midrule
+Copiar la velocidad actual (referencia) & 0.00269 & 0.0082 & 0.0099 \\
+Predecir siempre 0 (referencia) & 0.44519 & 0.2241 & 0.1387 \\
+\bottomrule
+\end{tabular}
+\end{table}

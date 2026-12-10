@@ -10,10 +10,25 @@ requires-python = ">=3.13"
 dependencies = [
     "fire>=0.7.1",
     "lightning>=2.6.6",
+    "matplotlib>=3.10",
     "numpy>=2.5.5",
+    "rosbags>=0.10",
     "scipy>=1.18.1",
     "torch>=2.15.0",
 ]
+
+# PyTorch con GPU en los tres sistemas:
+# - Windows: el torch de PyPI es solo CPU, así que se usa el índice de PyTorch con CUDA 13.2
+#   (driver NVIDIA reciente; GPUs Turing/GTX 16xx o posteriores).
+# - Linux: el torch de PyPI ya trae CUDA.
+# - macOS (Apple Silicon): el torch de PyPI trae MPS.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.12.12,<0.13.0"]
