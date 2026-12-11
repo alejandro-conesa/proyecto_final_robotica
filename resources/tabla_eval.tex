@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\caption{Nav2 frente a las redes en los mapas de test. Tiempo, eficiencia y velocidad: mediana en los episodios que resuelve cada controlador. Tiempo / Nav2: mediana del cociente en los episodios que resuelven la red y Nav2 (entre paréntesis, cuántos). Distancia mínima al obstáculo, suavidad y recursos: mediana por episodio. CPU (s/s): segundos de CPU por segundo simulado; CPU (\%): de un núcleo en tiempo real. Los recursos son solo del controlador (sin Gazebo ni AMCL).}
+\label{tab:eval}
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Nav2 & Red base & Red sin\_vel \\
+\midrule
+$n$ & 60 & 60 & 60 \\
+Éxito (\%) & 100 & 18 & 32 \\
+Choques (\%) & 0 & 52 & 8 \\
+Atascos (\%) & 0 & 30 & 60 \\
+Tiempo (s) & 22,6 & 41,7 & 23,9 \\
+Tiempo / Nav2 & 1,00 & 2,43 (11) & 1,13 (19) \\
+Eficiencia & 0,93 & 0,60 & 0,85 \\
+$\bar v$ (m/s) & 0,25 & 0,16 & 0,23 \\
+Dist.\ mín.\ (m) & 0,46 & 0,20 & 0,34 \\
+$|\Delta\omega|$ (rad/s$^2$) & 0,35 & 0,23 & 0,20 \\
+CPU (s/s) & 4,09 & 0,47 & 0,47 \\
+CPU (\%) & 162 & 23 & 23 \\
+RAM (MB) & 914 & 96 & 96 \\
+Inferencia (ms) & -- & 4,0 & 3,9 \\
+\bottomrule
+\end{tabular}
+\end{table}

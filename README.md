@@ -21,8 +21,9 @@ La red no tiene memoria, así que no se usan laberintos.
 6. [Paso 4 · Preparar el dataset](#paso-4--preparar-el-dataset)
 7. [Paso 5 · Entrenar la red (con y sin velocidad)](#paso-5--entrenar-la-red-con-y-sin-velocidad)
 8. [Paso 6 · Gráficas, tablas y modelos definitivos](#paso-6--gráficas-tablas-y-modelos-definitivos)
-9. [Resultados actuales](#resultados-actuales)
-10. [Estructura del repositorio](#estructura-del-repositorio)
+9. [Paso 7 · Probar la red en Gazebo y compararla con Nav2](#paso-7--probar-la-red-en-gazebo-y-compararla-con-nav2)
+10. [Resultados](#resultados)
+11. [Estructura del repositorio](#estructura-del-repositorio)
 
 ## Visión general
 
@@ -31,6 +32,9 @@ gen_maps.py          main.py (ROS 2 + Gazebo + Nav2)     merge_runs.py      data
 40 mapas/mundos ──▶  rosbags de 800 episodios       ──▶  juntar carpetas ──▶ data/*.npz    ──▶  weights/*.ckpt
 dataset_maps/        runs/<ejecución>/                   runs/<split>/      (10 Hz)             logs/  ──▶ graficas.py ──▶ resources/
                                                                                                          exportar_modelo.py ──▶ modelos/
+                                                                                                                                    │
+                     nodo_red.py + evaluar.py (Gazebo: Nav2 vs red en los mapas de test) ◀───────────────────────────────────────────┘
+                     runs/eval_test/  ──▶ analizar.py ──▶ resources/
 ```
 
 | Paso | Qué hace | Dónde se ejecuta | Script |
@@ -41,9 +45,8 @@ dataset_maps/        runs/<ejecución>/                   runs/<split>/      (10
 | 4 | Convierte los rosbags en muestras de entrenamiento | `uv` (no necesita ROS) | `src/ri/utils/data_prep.py` |
 | 5 | Entrena la red en CUDA, MPS (Apple) o CPU | `uv` | `src/ri/red/train.py` |
 | 6 | Gráficas y tablas LaTeX; exporta los modelos definitivos | `uv` | `src/ri/red/graficas.py`, `exportar_modelo.py` |
-
-Guías detalladas: [README-dataset.md](README-dataset.md) (pasos 2 y 3) y
-[src/ri/red/README.md](src/ri/red/README.md) (pasos 3 a 6).
+| 7 | Conduce el robot con la red en Gazebo y la compara con Nav2 | Docker con ROS 2 Jazzy (sin PyTorch) | `src/ri/evaluacion/nodo_red.py`, `evaluar.py` |
+| 7 | Gráficas y tablas LaTeX de la comparación | `uv` | `src/ri/evaluacion/analizar.py` |
 
 ## Requisitos
 
@@ -142,9 +145,21 @@ docker exec -it --user developer robotica_windows_gpu bash
 Dentro: `cd ~/proyecto` y los mismos comandos. Con una GTX 1660 y `--no-gui` la
 simulación va a ~0,5× tiempo real: 120 episodios tardan unas 2 h 20 min.
 
-Todos los problemas encontrados (plugin de sensores duplicado, `world:=` sin rutas, pose
-inicial, tiempo simulado, lidar de `ogre` en WSL, GUI que se cae...) y cómo se resuelven
-están en [README-dataset.md](README-dataset.md).
+Problemas encontrados al automatizarlo y cómo se resuelven (lo hace el script solo):
+
+- `world:=` no admite rutas: el `.sdf` se copia como `default.sdf` y se lanza desde esa carpeta.
+- Nuestros `.sdf` y la URDF de la Create3 añaden el plugin `Sensors` dos veces y Gazebo se
+  cae: la copia temporal lo quita (los `.sdf` del dataset no se tocan).
+- El launch crea una base de carga junto al robot; se borra porque no está en el mapa.
+- Sin pose inicial, AMCL no publica `map→odom` y Nav2 no se activa: se publica
+  `/initialpose` hasta que `/amcl_pose` la confirma.
+- Las esperas y el tope de cada episodio cuentan tiempo simulado: sin GPU la simulación
+  puede ir a ~0,1× tiempo real.
+- Con `--network host`, Gazebo ve los Gazebo de otros PCs del aula: se fija `GZ_PARTITION`.
+- En Windows (WSL, Mesa D3D12) el lidar del motor `ogre` mide siempre 0,164 m: se usa
+  `ogre2` mediante una copia de `irobot_create_description` en `~/.cache` (sin sudo).
+- La ventana de Gazebo se cae tras horas con D3D12: el script relanza el mundo si deja de
+  responder y repite el episodio; con `--no-gui` no hay ventana.
 
 ## Paso 3 · Juntar ejecuciones
 
@@ -236,8 +251,13 @@ uv run python -m ri.red.exportar_modelo base sin_vel    # weights/ -> modelos/
 - `resources/`: `fig_perdida`, `fig_error_val` y `fig_test` (`.pdf` para LaTeX y `.png`)
   y las tablas `tabla_test.tex` y `tabla_validacion.tex` (necesitan `\usepackage{booktabs}`).
   Incluyen dos referencias sin red: "copiar la velocidad actual" y "predecir 0".
-- `modelos/`: los modelos definitivos sin el estado del optimizador (2,8 MB en vez de
-  8,5 MB). Son los que se suben a git. Para usarlos:
+- `modelos/`: los modelos definitivos, que se suben a git, en dos formatos:
+  - `<nombre>.ckpt`: checkpoint de Lightning sin el estado del optimizador (2,8 MB en vez
+    de 8,5 MB).
+  - `<nombre>.npz`: los mismos pesos en NumPy para el nodo de ROS, que corre sin PyTorch.
+    Al exportar se comprueba que da la misma salida que PyTorch.
+
+  Para usar el `.ckpt` en Python:
 
 ```python
 from ri.red.train import RILightningModule
@@ -246,7 +266,75 @@ v_max, w_max = modelo.hparams.stats["v_max"], modelo.hparams.stats["w_max"]
 u = modelo(scan, goal, vel)          # (B, 2) en [-1, 1]; v = u[:, 0] * v_max, ω = u[:, 1] * w_max
 ```
 
-## Resultados actuales
+## Paso 7 · Probar la red en Gazebo y compararla con Nav2
+
+La red sustituye a todo Nav2 (planificador, controlador, suavizador de velocidad y monitor
+de colisiones). Solo se mantiene la localización (AMCL + mapa), porque la red recibe el
+destino en el sistema del robot y eso exige saber dónde está.
+
+### El nodo de la red
+
+`src/ri/evaluacion/nodo_red.py` se ejecuta con el `python3` del Docker y no necesita
+PyTorch: usa los pesos `.npz` de `modelos/` con una implementación en NumPy
+(`politica_red.py`) que da la misma salida que PyTorch (error < 10⁻⁶).
+
+- Entradas: `/scan`, `/odom`, `/tf` (`map→odom` de AMCL) y `/goal_pose`.
+- Construye la entrada igual que `data_prep.py`: 3 scans apilados, el destino en el
+  sistema del robot y, en `base`, la velocidad actual.
+- Publica `/cmd_vel` (`TwistStamped`) a 10 Hz en tiempo simulado. Al llegar a 0,25 m del
+  destino se para.
+- Diagnóstico: `/red/estado` (`conduciendo`, `llegado`, `parado`) y `/red/inferencia_ms`.
+  Se cancela con `/red/cancelar` (`std_msgs/Empty`).
+
+Para probarlo a mano, con un mundo lanzado sin Nav2:
+
+```bash
+ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py use_sim_time:=true \
+    localization:=true nav2:=false map:=/ruta/al/mapa.yaml
+python3 src/ri/evaluacion/nodo_red.py --modelo modelos/sin_vel.npz    # ya usa tiempo simulado
+ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped \
+    "{header: {frame_id: map}, pose: {position: {x: 2.0, y: 1.0}, orientation: {w: 1.0}}}"
+```
+
+### La comparación
+
+`src/ri/evaluacion/evaluar.py` (Docker, `python3` del sistema) recorre los mismos
+episodios de los 6 mapas de test con los tres controladores. Reutiliza `world_manager.py`
+y `nav2_episodes.py` de la automatización. Por cada mapa lanza el mundo dos veces: una con
+Nav2, para el experto, y otra sin Nav2, para las dos redes.
+
+```bash
+python3 src/ri/evaluacion/evaluar.py --dry-run                              # plan, sin ROS
+python3 src/ri/evaluacion/evaluar.py --episodes 10 --run-name eval_test --no-gui
+python3 src/ri/evaluacion/evaluar.py --episodes 10 --run-name eval_test --no-gui --resume   # repite los "error"
+```
+
+Un observador común mide lo mismo para los tres controladores:
+
+| Métrica | Definición |
+|---|---|
+| Éxito | llega a 0,25 m del destino (pose de AMCL) sin chocar |
+| Choque | alguna lectura del lidar por debajo de 0,20 m (Nav2 nunca baja de 0,31 m en el dataset) |
+| Atasco | menos de 0,10 m de avance en 15 s simulados |
+| Tiempo | segundos simulados hasta llegar |
+| Eficiencia | distancia en línea recta / longitud recorrida (solo si llega) |
+| Suavidad | media de \|Δω\|/Δt de las órdenes |
+| CPU, RAM | segundos de CPU por segundo simulado y memoria residente de los procesos del controlador: los de Nav2 (`controller_server`, `planner_server`, `bt_navigator`, `velocity_smoother`, `collision_monitor`, etc.) o el nodo de la red. Gazebo y AMCL no se cuentan porque son comunes a los tres. |
+
+Salida en `runs/eval_test/`: `resultados.csv` (una fila por controlador y episodio),
+`trayectorias/<controlador>/<mapa>_ep_NN.npz` y `logs/`. Después, con `uv`:
+
+```bash
+uv run python -m ri.evaluacion.analizar --run runs/eval_test --out resources
+```
+
+El análisis genera en `resources/` las figuras `fig_eval_resultados`, `fig_eval_tiempos`,
+`fig_eval_recursos` y `fig_eval_trayectorias`, y las tablas `tabla_eval.tex` y
+`tabla_eval_mapas.tex`.
+
+## Resultados
+
+### Dataset y aprendizaje
 
 Dataset grabado (Nav2 como experto, 800 episodios):
 
@@ -267,15 +355,60 @@ Error en test (MAE en unidades reales):
 
 Ambos modelos mejoran su mejor validación en la época 10 y después sobreajustan.
 
-**Pendiente**: un nodo de ROS que cargue un modelo de `modelos/`, publique `/cmd_vel` en
-Gazebo y recorra los episodios de test, para medir tasa de éxito, tiempo y consumo de
-recursos frente a Nav2.
+### En Gazebo: Nav2 frente a la red
+
+6 mapas de test × 10 episodios × 3 controladores = 180 episodios (4,5 h con la GTX 1660 y
+sin ventana de Gazebo). Medianas por episodio:
+
+| | Nav2 (MPPI) | Red `base` | Red `sin_vel` |
+|---|---|---|---|
+| Éxito | **100 %** | 18 % | 32 % |
+| Choques | 0 % | 52 % | 8 % |
+| Atascos / tiempo agotado | 0 % | 30 % | 60 % |
+| Tiempo hasta el destino (s simulados) | 22,6 | 41,7 | 23,9 |
+| Tiempo / Nav2 en el mismo episodio | 1 | 2,43 (11 ep.) | **1,13** (19 ep.) |
+| Eficiencia del recorrido | 0,93 | 0,60 | 0,85 |
+| Velocidad media (m/s) | 0,25 | 0,16 | 0,23 |
+| Distancia mínima a obstáculos (m) | 0,46 | 0,20 | 0,34 |
+| CPU (s por s simulado) | 4,09 | **0,47** | **0,47** |
+| CPU en tiempo real (% de un núcleo) | 162 % | 23 % | 23 % |
+| Memoria (MB) | 914 | **96** | **96** |
+| Inferencia por orden (ms) | – | 4,0 | 3,9 |
+
+![Resultado por controlador](resources/fig_eval_resultados.png)
+![Tiempo y eficiencia](resources/fig_eval_tiempos.png)
+![Recursos](resources/fig_eval_recursos.png)
+![Recorridos](resources/fig_eval_trayectorias.png)
+
+Conclusiones:
+
+- **Recursos**: la red gasta ~9 veces menos CPU y ~10 veces menos memoria que Nav2. Cada
+  orden cuesta ~4 ms en un solo hilo de CPU y sin GPU, muy por debajo de los 100 ms del
+  periodo de control.
+- **Precisión y fiabilidad**: Nav2 resuelve todos los episodios y las redes no. La red
+  aprende a conducir como el experto, pero sin mapa ni planificador no tiene memoria y no
+  puede rodear obstáculos que se interponen en la línea recta al destino: `sin_vel` falla
+  sobre todo por atascos frente a un obstáculo y `base` por choques (figura de recorridos).
+- **Con o sin velocidad**: en bucle cerrado se invierte lo que decía el error offline.
+  `base` tiene menor MAE porque copia la velocidad actual, pero al conducir sola acumula
+  errores y choca en la mitad de los episodios. `sin_vel` tiene el doble de éxitos, choca
+  6 veces menos y, cuando llega, tarda solo un 13 % más que Nav2 con recorridos casi igual
+  de directos. Es el *covariate shift* típico del aprendizaje por imitación.
+- **Velocidad**: en los episodios que resuelve, `sin_vel` va casi tan rápida como Nav2
+  (0,23 frente a 0,25 m/s) y sus órdenes son más suaves (menor |Δω|).
+
+Detalles a tener en cuenta al interpretar los resultados:
+
+- El éxito se mide con la pose de AMCL.
+- El choque es una aproximación por el lidar (< 0,20 m), no un contacto físico.
+- Al llegar, la red solo comprueba la posición, no la orientación final.
+- La CPU de Nav2 cuenta sus procesos de navegación con `use_composition: False`; la de la
+  red, su proceso Python.
 
 ## Estructura del repositorio
 
 ```
 README.md                       este documento
-README-dataset.md               detalle del paso 2 (automatización con Nav2)
 automation_config.json          configuración de la automatización
 crear_contenedor_windows.ps1    contenedor de ROS con GPU en Windows
 pyproject.toml, uv.lock         entorno de la red (uv)
@@ -295,6 +428,10 @@ src/ri/red/
     red_neuronal.py             la red
     train.py                    paso 5: entrenamiento (Lightning)
     graficas.py                 paso 6: figuras y tablas
-    exportar_modelo.py          paso 6: weights/ -> modelos/
-    README.md                   detalle de los pasos 3 a 6
+    exportar_modelo.py          paso 6: weights/ -> modelos/ (.ckpt y .npz)
+src/ri/evaluacion/
+    politica_red.py             la red en NumPy y la construcción de sus entradas
+    nodo_red.py                 paso 7: nodo de ROS que conduce con la red
+    evaluar.py                  paso 7: Nav2 vs redes en Gazebo, con las mismas métricas
+    analizar.py                 paso 7: figuras y tablas de la comparación
 ```
